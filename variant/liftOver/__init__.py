@@ -187,7 +187,7 @@ if __name__ == '__main__':
     print("run...")
     # Before executing this, it is necessary to complete the execution of the `variable.filter_data()` method
     lift_over_hg38_to_hg19 = LiftOver(
-        "/public/home/lcq/rgzn/yuzhengmin/keti/variant/filter",
+        "/public/home/lcq/yuzhengmin/data/keti/variant/filter",
         "hg38",
         lift_over="/public/home/lcq/rgzn/yuzhengmin/software/liftOver"
     )
@@ -196,7 +196,7 @@ if __name__ == '__main__':
     lift_over_hg38_to_hg19.re_form_variant_file()
 
     lift_over_hg19_to_hg38 = LiftOver(
-        "/public/home/lcq/rgzn/yuzhengmin/keti/variant/filter",
+        "/public/home/lcq/yuzhengmin/data/keti/variant/filter",
         "hg19",
         lift_over="/public/home/lcq/rgzn/yuzhengmin/software/liftOver"
     )

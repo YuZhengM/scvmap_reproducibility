@@ -213,8 +213,8 @@ if __name__ == '__main__':
     Grouping is done according to the rule of remainder.
     """
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/variant/finish"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/table/variant"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/variant/finish"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/table/variant"
 
     genomes: list = ["hg19", "hg38"]
 

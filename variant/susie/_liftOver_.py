@@ -159,12 +159,12 @@ class LiftOver:
 if __name__ == '__main__':
     print("run...")
     # Before executing this, it is necessary to complete the execution of the `variable.filter_data()` method
-    lift_over_hg38_to_hg19 = LiftOver("/public/home/lcq/rgzn/yuzhengmin/keti/variant/filter_susie", "hg38", lift_over="/public/home/lcq/rgzn/yuzhengmin/software/liftOver")
+    lift_over_hg38_to_hg19 = LiftOver("/public/home/lcq/yuzhengmin/data/keti/variant/filter_susie", "hg38", lift_over="/public/home/lcq/rgzn/yuzhengmin/software/liftOver")
     lift_over_hg38_to_hg19.form_input_file()
     lift_over_hg38_to_hg19.run()
     lift_over_hg38_to_hg19.re_form_variant_file()
 
-    lift_over_hg19_to_hg38 = LiftOver("/public/home/lcq/rgzn/yuzhengmin/keti/variant/filter_susie", "hg19", lift_over="/public/home/lcq/rgzn/yuzhengmin/software/liftOver")
+    lift_over_hg19_to_hg38 = LiftOver("/public/home/lcq/yuzhengmin/data/keti/variant/filter_susie", "hg19", lift_over="/public/home/lcq/rgzn/yuzhengmin/software/liftOver")
     lift_over_hg19_to_hg38.form_input_file()
     lift_over_hg19_to_hg38.run()
     lift_over_hg19_to_hg38.re_form_variant_file()

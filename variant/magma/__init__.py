@@ -553,10 +553,10 @@ if __name__ == '__main__':
     util = Util('MAGMA')
 
     genomes: list = ["hg19", "hg38"]
-    gene_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/gene/result"
+    gene_path: str = "/public/home/lcq/yuzhengmin/data/keti/gene/result"
     # gene_path: str = "/mnt/m/keti/gene/result"
     # gene_path: str = "M:/keti/gene/result"
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/variant"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/variant"
     # base_path: str = "/mnt/m/keti/variant"
     # base_path: str = "M:/keti/variant"
     output_path: str = f"{base_path}/magma"
@@ -564,7 +564,7 @@ if __name__ == '__main__':
 
     magma_file: str = "/mnt/h/software/magma/magma_v1.10/magma"
 
-    result_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/table/magma"
+    result_path: str = "/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/table/magma"
     # result_path: str = "/mnt/m/keti/database/sc_variant/table/magma"
     # result_path: str = "M:/keti/database/sc_variant/table/magma"
 

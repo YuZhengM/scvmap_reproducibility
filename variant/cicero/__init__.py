@@ -580,7 +580,7 @@ if __name__ == '__main__':
     util = Util()
 
     # base_path = r"L:\keti\cicero"
-    # base_path = "/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/table/cicero"
+    # base_path = "/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/table/cicero"
     base_path = "/public/home/ac1dyrvmyl/keti/database/sc_variant/table/cicero"
     trait_path = "/public/home/ac1dyrvmyl/keti/variant/finish"
 

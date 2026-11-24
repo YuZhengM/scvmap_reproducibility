@@ -21,7 +21,7 @@ genome <- "hg19"
 label <- "GSE139369"
 
 # set path
-set_path <- paste0("/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/", label)
+set_path <- paste0("/public/home/lcq/yuzhengmin/data/keti/scATAC/", label)
 setwd(set_path)
 
 data = readRDS(paste0(label, "_ATAC.rds"))

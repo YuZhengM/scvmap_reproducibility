@@ -357,7 +357,7 @@
 ## 2. Database data transmission
 
 ```shell
-source_path="/public/home/lcq/rgzn/yuzhengmin/keti"
+source_path="/public/home/lcq/yuzhengmin/data/keti"
 target_path="/mnt/data3/workspace/SCVdb"
 username="${username}"
 ip="${ip}"

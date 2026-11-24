@@ -1,9 +1,9 @@
-library_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/database/code/yiyuan_chaosuan"
+library_path <- "/public/home/lcq/yuzhengmin/data/keti/database/code/yiyuan_chaosuan"
 source(paste0(library_path, "/library.R"))
 source(paste0(library_path, "/static_function.R"))
 source(paste0(library_path, "/integration.R"))
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
-base_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant"
+path <- "/public/home/lcq/yuzhengmin/data/keti/scATAC"
+base_path <- "/public/home/lcq/yuzhengmin/data/keti/database/sc_variant"
 
 ###################################################################
 # path: scATAC input path
@@ -21,7 +21,7 @@ base_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant"
 # Loop through each sample
 ###################################################################
 
-sample_file <- "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_reproducibility/scATAC/data/sample_info.txt"
+sample_file <- "/public/home/lcq/yuzhengmin/data/keti/project_code/scvdb_reproducibility/scATAC/data/sample_info.txt"
 sample_info <- read.table(sample_file, sep="\t", quote = "", header=TRUE)
 
 sample_count <- nrow(sample_info)

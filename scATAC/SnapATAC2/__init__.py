@@ -246,8 +246,8 @@ class SnapATAC2Handler:
 
 
 if __name__ == '__main__':
-    path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
-    sample_info_file: str = ("/public/home/lcq/rgzn/yuzhengmin/keti/project_code"
+    path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC"
+    sample_info_file: str = ("/public/home/lcq/yuzhengmin/data/keti/project_code"
                              "/scvdb_reproducibility/scATAC/data/sample_info.txt")
     handler = SnapATAC2Handler(base_path=path, sample_file=sample_info_file)
     # handler.process_cell_anno()

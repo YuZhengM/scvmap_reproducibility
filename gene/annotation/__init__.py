@@ -680,7 +680,7 @@ class ProcessAnnotation:
 if __name__ == '__main__':
     print("run...")
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/gene/annotation"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/gene/annotation"
     annotation = ProcessAnnotation(base_path, lift_over="/public/home/lcq/rgzn/yuzhengmin/software/liftOver")
     annotation.dbsnp_common_snp()
     annotation.dbsnp_common_snp_chunk()

@@ -93,15 +93,15 @@ def handle_bjj_susie_finemap():
 if __name__ == '__main__':
     print("run...")
 
-    # /public/home/lcq/rgzn/yuzhengmin/keti/variant/source/BBJ/finemap_susie
-    # /public/home/lcq/rgzn/yuzhengmin/keti/variant/output/BBJ/finemap_susie
+    # /public/home/lcq/yuzhengmin/data/keti/variant/source/BBJ/finemap_susie
+    # /public/home/lcq/yuzhengmin/data/keti/variant/output/BBJ/finemap_susie
 
     file = StaticMethod()
     log = Logger()
 
     pip_threshold: float = 0.001
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/variant"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/variant"
 
     # obtain_bjj_susie_finemap()
     # handle_bjj_susie_finemap()

@@ -901,7 +901,7 @@ class HandlerVariant:
 if __name__ == '__main__':
     print("run...")
     # variant = HandlerVariant("M:/keti/variant")
-    variant = HandlerVariant("/public/home/lcq/rgzn/yuzhengmin/keti/variant")
+    variant = HandlerVariant("/public/home/lcq/yuzhengmin/data/keti/variant")
     # variant.processing_bbj()
     # variant.processing_ukbb()
     # variant.processing_finngen()

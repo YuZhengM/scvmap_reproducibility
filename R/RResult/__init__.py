@@ -147,7 +147,7 @@ def save_cell_type_group(label_adata: AnnData, label: str, method: str, path: st
         print(f"Saving cell type group {label}-{method}")
         util.makedirs(path)
         # group by cell type
-        label_group = sciv.pp.adata_group(label_adata, column="f_cell_type", axis=1)
+        label_group = sciv.pp.adata_group(label_adata, groupby="f_cell_type", axis=1)
         label_group.write_h5ad(Path(f"{path}/{label}_cell_type_trs_{method}.h5ad"), compression="gzip")
 
 
@@ -620,9 +620,9 @@ if __name__ == '__main__':
 
     util = StaticMethod("simulate")
 
-    # cd /public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_reproducibility/R/RResult
-    database_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/database"
-    scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    # cd /public/home/lcq/yuzhengmin/data/keti/project_code/scvdb_reproducibility/R/RResult
+    database_path: str = "/public/home/lcq/yuzhengmin/data/keti/database"
+    scatac_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC"
 
     trait_info_file: str = "../../variant/result/trait_info.txt"
 

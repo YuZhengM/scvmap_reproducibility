@@ -388,8 +388,8 @@ def susie_trs_add_cell_anno():
 if __name__ == '__main__':
     print("run...")
     # path: str = r"H:\scATAC"
-    path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
-    database_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/database"
+    path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC"
+    database_path: str = "/public/home/lcq/yuzhengmin/data/keti/database"
 
     # Obtain annotation information for all sample cells
     # form_sample_cell_anno_file()

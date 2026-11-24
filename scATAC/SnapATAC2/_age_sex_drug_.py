@@ -68,7 +68,7 @@ def form_difference_gene():
 
                 if not cell_anno_sample_id_group.empty:
                     is_add_cluster = True
-                    _gene_data_.obs = sciv.ul.add_cluster_info(_gene_data_.obs, cell_anno_sample_id, f"f_{_type_}")
+                    _gene_data_.obs = sciv.ul.add_column_info(_gene_data_.obs, cell_anno_sample_id, f"f_{_type_}")
 
                     _gene_data_ = _gene_data_[_gene_data_.obs[~_gene_data_.obs[f"f_{_type_}"].isin(cell_anno_sample_id_group["f_type"])].index, :]
 
@@ -93,7 +93,7 @@ def form_difference_gene():
 if __name__ == '__main__':
     print("run...")
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC"
 
     is_exist_skip: bool = True
 

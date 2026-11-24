@@ -159,8 +159,8 @@ if __name__ == '__main__':
 
     trait_info = pd.read_excel("../result/trait_info_susie.xlsx")
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/variant/filter_susie"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/variant/finish_susie"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/variant/filter_susie"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/variant/finish_susie"
 
     file.makedirs(output_path)
 

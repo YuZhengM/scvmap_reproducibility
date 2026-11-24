@@ -344,8 +344,8 @@ if __name__ == '__main__':
     file = StaticMethod("file")
 
     sample_info_file: str = "../data/sample_info.txt"
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/table/scatac"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC/"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/table/scatac"
 
     log2_fold_change_value = 1
     adjusted_p_value_value = 0.05

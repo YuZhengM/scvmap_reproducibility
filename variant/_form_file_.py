@@ -253,9 +253,9 @@ if __name__ == '__main__':
     print("run...")
 
     form_trait_anno(
-        input_path="/public/home/lcq/rgzn/yuzhengmin/keti/variant/finish",
+        input_path="/public/home/lcq/yuzhengmin/data/keti/variant/finish",
         source_file="./data/source.xlsx",
         result_path="./result",
-        output_path="/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/variant",
+        output_path="/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/variant",
         min_number=1
     )

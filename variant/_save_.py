@@ -6,7 +6,7 @@ if __name__ == '__main__':
 
     genomes: list = ["hg19", "hg38"]
     methods: list = ["", "_susie"]
-    database_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/database"
+    database_path: str = "/public/home/lcq/yuzhengmin/data/keti/database"
 
     for method in methods:
         fine_mapping_result: dict = {}

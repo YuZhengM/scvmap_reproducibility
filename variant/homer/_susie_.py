@@ -188,11 +188,11 @@ if __name__ == '__main__':
     util = Util('HOMER', is_verbose=True)
 
     genomes: list = ["hg19", "hg38"]
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/variant/finish_susie"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/variant/homer_susie"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/variant/finish_susie"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/variant/homer_susie"
     file.makedirs(output_path)
 
-    result_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/table/homer_susie"
+    result_path: str = "/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/table/homer_susie"
 
     trait_info = pd.read_excel("../result/trait_info_susie.xlsx")
 
