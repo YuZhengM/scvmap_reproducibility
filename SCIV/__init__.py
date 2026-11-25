@@ -108,9 +108,6 @@ def process_sc_variant_data(group_count: int = 100):
 
     for label in identifier_list:
 
-        if label == "GSE195460_diabetic_kidney":
-            continue
-
         trs_big_path = f"{database_path}/sc_variant_sciv/table/trs_big/{label}"
         trs_path = f"{database_path}/sc_variant_sciv/table/trs/{label}"
         trs_label_cell_type_path = os.path.join(trs_path, "cell_type")
@@ -190,18 +187,16 @@ def process_enriched_sample_trait():
     for label in tqdm(identifier_list):
         sample_id = list(sample_info[sample_info["f_label"] == label]["f_sample_id"])[0]
         index = sample_id_list.index(sample_id)
-
         label_adata_sciv = label_adata_sciv_dict[label]
         label_adata_sciv = label_adata_sciv[:, trait_info["f_trait_id"].values]
-
         # count
-        label_sciv_sum = sciv.ul.to_dense(np.abs(label_adata_sciv.X), is_array=True).sum(axis=0).flatten()
+        label_sciv_sum = np.array(label_adata_sciv.X.sum(axis=0)).flatten()
         label_sciv_sum[label_sciv_sum != 0] = 1
-
         matrix_sciv[index, :] = label_sciv_sum.astype(int)
 
     overlap_sciv_label = AnnData(matrix_sciv, obs=sample_info, var=trait_info)
-    overlap_sciv_label.write_h5ad(Path(f"{database_path}/sc_variant_sciv/table/trait_variant_overlap/trs_overlap_sciv.h5ad"), compression="gzip")
+    util.makedirs(f"{database_path}/sc_variant_sciv/table/trait_variant_overlap")
+    sciv.fl.save_h5ad(overlap_sciv_label, f"{database_path}/sc_variant_sciv/table/trait_variant_overlap/trs_overlap_sciv.h5ad")
 
 
 def form_enriched_sample_file():
@@ -296,6 +291,8 @@ def enriched_data_chunk(group_count: int = 100):
 
 def create_enrich_sql(group_count: int = 100):
 
+    util.makedirs("./result")
+
     with open("./result/create_sample_enrich.sql", "w", encoding="utf-8", newline="\n") as f:
         for _method_ in ["sciv"]:
             for sample_id in sample_info["f_sample_id"]:
@@ -330,7 +327,7 @@ def create_enrich_sql(group_count: int = 100):
 
 def process_sc_variant_data_susie():
 
-    trait_info = pd.read_table(trait_info_file_susie)
+    trait_info = pd.read_excel(trait_info_file_susie)
     trait_info.index = trait_info["f_trait_code"].astype(str)
 
     for label in identifier_list:
@@ -349,8 +346,7 @@ def process_sc_variant_data_susie():
         # process data
         label_adata = sciv.fl.read_h5ad(rf"{database_path}/sc_variant_sciv/result/{label}/{label}_trs_sciv_susie_data.h5ad")
         label_adata.obs["f_cell_type"] = label_adata.obs["cell_type"]
-        label_adata.var["f_trait_code"] = label_adata.var["id"]
-        label_adata.var = sciv.ul.add_column_info(label_adata.var, trait_info, "f_trait_code")
+        label_adata.var = sciv.ul.add_column_info(label_adata.var, trait_info, "f_filter")
         # add `cell_type` index
         add_cell_type_index(label_adata.obs, "f_cell_type")
         label_adata = label_adata[:, label_adata.var[label_adata.var['f_filter'] == 1].index.values]
@@ -395,6 +391,7 @@ def process_enriched_sample_trait_susie():
         matrix_sciv[index, :] = label_sciv_sum.astype(int)
 
     overlap_sciv_label = AnnData(matrix_sciv, obs=sample_info, var=trait_info)
+    util.makedirs(f"{database_path}/sc_variant_sciv/table/trait_variant_overlap_susie")
     overlap_sciv_label.write_h5ad(Path(f"{database_path}/sc_variant_sciv/table/trait_variant_overlap_susie/trs_overlap_sciv.h5ad"), compression="gzip")
 
 
@@ -438,8 +435,7 @@ def get_statistics_count_susie():
             cell_count += label_method_data.X[label_method_data.X != 0].size
 
             label_cell_type_method_data = sciv.pp.adata_group(label_method_data, "f_cell_type", axis=1)
-            cell_type_count += label_cell_type_method_data.layers["sum"][
-                label_cell_type_method_data.layers["sum"] != 0].size
+            cell_type_count += label_cell_type_method_data.layers["sum"][label_cell_type_method_data.layers["sum"] != 0].size
 
         data_dict.append(
             {
@@ -470,13 +466,13 @@ def process_distribution():
     for sample_id, label in zip(sample_info["f_sample_id"], sample_info["f_label"]):
         print(f"Start read {sample_id} - {label}")
 
-        trs_sisue_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/scATAC/{label}/{label}_trs_sciv_susie_data.h5ad")
+        trs_sisue_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big_susie/{label}/{label}_trs_sciv.h5ad")
 
         if trait_info is None:
             trait_info = trs_sisue_data.var
 
-        trs_finemap_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/scATAC/{label}/{label}_trs_sciv_data.h5ad")
-        trs_finemap_data = trs_finemap_data[:, trs_finemap_data.var[trs_finemap_data.var["f_source_name"] == "BBJ"].index]
+        trs_finemap_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big/{label}/{label}_trs_sciv.h5ad")
+        trs_finemap_data = trs_finemap_data[:, trait_info.index]
 
         trs_finemap_matrix = sciv.ul.to_dense(trs_finemap_data.X)
         trs_sisue_matrix = sciv.ul.to_dense(trs_sisue_data.X)
@@ -492,7 +488,7 @@ def process_distribution():
         all_kl_score_list.append(kl_score_list)
 
     kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
-    sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant_sciv/scATAC/trs_fine_mapping_kl_score.h5ad")
+    sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant_sciv/trs_fine_mapping_kl_score.h5ad")
 
     kl_data = sciv.pp.adata_map_df(kl_adata, "f_kl_score")
     kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score"]]
@@ -535,20 +531,20 @@ if __name__ == '__main__':
     trait_info_file: str = "../variant/result/trait_info.txt"
 
     # run_sciv_trs()
-    process_sc_variant_data()
-    process_enriched_sample_trait()
-    form_enriched_sample_file()
-    get_statistics_count()
-    enriched_data_chunk()
-    create_enrich_sql()
+    # process_sc_variant_data()
+    # process_enriched_sample_trait()
+    # form_enriched_sample_file()
+    # get_statistics_count()
+    # enriched_data_chunk()
+    # create_enrich_sql()
 
     trait_info_file_susie: str = "../variant/result/trait_info_susie.xlsx"
 
     # SuSiE
-    process_sc_variant_data_susie()
-    process_enriched_sample_trait_susie()
-    form_enriched_sample_file_susie()
-    get_statistics_count_susie()
+    # process_sc_variant_data_susie()
+    # process_enriched_sample_trait_susie()
+    # form_enriched_sample_file_susie()
+    # get_statistics_count_susie()
 
     # distribution
     process_distribution()

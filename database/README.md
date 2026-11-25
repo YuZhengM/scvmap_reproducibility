@@ -388,7 +388,7 @@ scp -r "$source_path/database/sc_variant/table/magma/t_magma_gene_trait_count.tx
 scp -r "$source_path/database/sc_variant/table/magma/trait_gene" "$username@$ip:$target_path/mysql/mysqlfile/"
 
 scp -r "$source_path/database/sc_variant/table/trait_variant_overlap/sample" "$username@$ip:$target_path/mysql/mysqlfile/trait_sample/"
-scp -r "$source_path/database/sc_variant/table/trait_variant_overlap/trait" "$username@$ip:$target_path/mysql/mysqlfile/trait_sample"
+scp -r "$source_path/database/sc_variant/table/trait_variant_overlap/trait" "$username@$ip:$target_path/mysql/mysqlfile/trait_sample/"
 
 # scATAC-seq
 scp -r "$source_path/database/sc_variant/table/scatac/difference_gene" "$username@$ip:$target_path/mysql/mysqlfile/scatac/"
