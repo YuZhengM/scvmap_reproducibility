@@ -26,6 +26,8 @@ def run_sciv_trs():
             trait_data = sciv.fl.read_pkl(variant_pkl_file)
 
             trait_data_dict.update({f"{_genome_}_{_method_}": trait_data})
+        
+        del _genome_, _method_
 
     for gse, label, genome in zip(sample_info["f_gse_id"], sample_info["f_label"], sample_info["f_genome"]):
 
@@ -40,6 +42,8 @@ def run_sciv_trs():
 
             _is_skip_ = _is_skip_ and os.path.exists(trs_file)
 
+            del _method_
+
         if _is_skip_:
             continue
 
@@ -50,7 +54,7 @@ def run_sciv_trs():
         for _method_ in ["finemap", "susie"]:
 
             # get traits
-            variant_data_dict, trait_info = trait_data_dict[f"{_genome_}_{_method_}"]
+            variant_data_dict, trait_info = trait_data_dict[f"{genome}_{_method_}"]
 
             # result data
             trs_filename = f"{label}_trs_sciv_{_method_}_data.h5ad"
@@ -60,8 +64,6 @@ def run_sciv_trs():
                 continue
 
             print(f"Start processing sample {gse}-{label}-{_method_}")
-
-            label: str
 
             # run
             trs = sciv.ml.trs(
@@ -82,6 +84,7 @@ def run_sciv_trs():
                 is_file_exist_loading=True
             )
             print(trs)
+            del trs
 
 # noinspection DuplicatedCode
 def add_cell_type_index(info: DataFrame, column: str):
@@ -293,7 +296,7 @@ def create_enrich_sql(group_count: int = 100):
 
     util.makedirs("./result")
 
-    with open("./result/create_sample_enrich.sql", "w", encoding="utf-8", newline="\n") as f:
+    with open("./result/create_sample_enrich_sciv.sql", "w", encoding="utf-8", newline="\n") as f:
         for _method_ in ["sciv"]:
             for sample_id in sample_info["f_sample_id"]:
                 sql_str = f"CREATE TABLE `scvdb`.`t_sample_enrich_{_method_}_{sample_id}` (\n" + \
@@ -309,7 +312,7 @@ def create_enrich_sql(group_count: int = 100):
 
                 f.write(sql_str)
 
-    with open("./result/create_trait_enrich.sql", "w", encoding="utf-8", newline="\n") as f:
+    with open("./result/create_trait_enrich_sciv.sql", "w", encoding="utf-8", newline="\n") as f:
         for _method_ in ["sciv"]:
             for i in range(group_count):
                 sql_str = f"CREATE TABLE `scvdb`.`t_trait_enrich_{_method_}_{i}` (\n" + \
@@ -530,7 +533,7 @@ if __name__ == '__main__':
 
     trait_info_file: str = "../variant/result/trait_info.txt"
 
-    # run_sciv_trs()
+    run_sciv_trs()
     # process_sc_variant_data()
     # process_enriched_sample_trait()
     # form_enriched_sample_file()
@@ -540,11 +543,11 @@ if __name__ == '__main__':
 
     trait_info_file_susie: str = "../variant/result/trait_info_susie.xlsx"
 
-    # SuSiE
+    # # SuSiE
     # process_sc_variant_data_susie()
     # process_enriched_sample_trait_susie()
     # form_enriched_sample_file_susie()
     # get_statistics_count_susie()
-
-    # distribution
-    process_distribution()
+    #
+    # # distribution
+    # process_distribution()
