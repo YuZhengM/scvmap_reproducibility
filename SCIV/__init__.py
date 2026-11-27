@@ -239,10 +239,11 @@ def get_statistics_count():
 
         for _label_ in tqdm(identifier_list):
             label_method_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big/{_label_}/{_label_}_trs_{_method_}.h5ad", is_verbose=False)
-            cell_count += label_method_data.X[label_method_data.X != 0].size
+            cell_count += label_method_data.X.data.size if isinstance(label_method_data.X, sciv.ul.sparse_data) else label_method_data.X[label_method_data.X != 0].size
 
-            label_cell_type_method_data = sciv.pp.adata_group(label_method_data, "f_cell_type", axis=1)
-            cell_type_count += label_cell_type_method_data.layers["sum"][label_cell_type_method_data.layers["sum"] != 0].size
+            label_cell_type_sum = sciv.pp.adata_group(label_method_data, "f_cell_type", axis=1, method="sum").layers["sum"]
+            cell_type_count += label_cell_type_sum.data.size if isinstance(label_cell_type_sum, sciv.ul.sparse_data)\
+                else label_cell_type_sum[label_cell_type_sum != 0].size
 
         data_dict.append(
             {
@@ -299,7 +300,8 @@ def create_enrich_sql(group_count: int = 100):
     with open("./result/create_sample_enrich_sciv.sql", "w", encoding="utf-8", newline="\n") as f:
         for _method_ in ["sciv"]:
             for sample_id in sample_info["f_sample_id"]:
-                sql_str = f"CREATE TABLE `scvdb`.`t_sample_enrich_{_method_}_{sample_id}` (\n" + \
+                sql_str = f"DROP TABLE IF EXISTS `scvdb`.`t_sample_enrich_{_method_}_{sample_id}`;\n" + \
+                          f"CREATE TABLE `scvdb`.`t_sample_enrich_{_method_}_{sample_id}` (\n" + \
                           f"  `f_trait_id` varchar(32) NOT NULL,\n" + \
                           f"  `f_trait_code` varchar(128) NOT NULL,\n" + \
                           f"  `f_trait_abbr` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,\n" + \
@@ -315,7 +317,8 @@ def create_enrich_sql(group_count: int = 100):
     with open("./result/create_trait_enrich_sciv.sql", "w", encoding="utf-8", newline="\n") as f:
         for _method_ in ["sciv"]:
             for i in range(group_count):
-                sql_str = f"CREATE TABLE `scvdb`.`t_trait_enrich_{_method_}_{i}` (\n" + \
+                sql_str = f"DROP TABLE IF EXISTS `scvdb`.`t_trait_enrich_{_method_}_{i}`;\n" + \
+                          f"CREATE TABLE `scvdb`.`t_trait_enrich_{_method_}_{i}` (\n" + \
                           f"  `f_trait_id` varchar(32) NOT NULL,\n" + \
                           f"  `f_sample_id` varchar(32) NOT NULL,\n" + \
                           f"  `f_tissue_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,\n" + \
@@ -435,10 +438,11 @@ def get_statistics_count_susie():
 
         for _label_ in tqdm(identifier_list):
             label_method_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big_susie/{_label_}/{_label_}_trs_{_method_}.h5ad", is_verbose=False)
-            cell_count += label_method_data.X[label_method_data.X != 0].size
+            cell_count += label_method_data.X.data.size if isinstance(label_method_data.X, sciv.ul.sparse_data) else label_method_data.X[label_method_data.X != 0].size
 
-            label_cell_type_method_data = sciv.pp.adata_group(label_method_data, "f_cell_type", axis=1)
-            cell_type_count += label_cell_type_method_data.layers["sum"][label_cell_type_method_data.layers["sum"] != 0].size
+            label_cell_type_sum = sciv.pp.adata_group(label_method_data, "f_cell_type", axis=1, method="sum").layers["sum"]
+            cell_type_count += label_cell_type_sum.data.size if isinstance(label_cell_type_sum, sciv.ul.sparse_data)\
+                else label_cell_type_sum[label_cell_type_sum != 0].size
 
         data_dict.append(
             {
@@ -462,54 +466,136 @@ def get_statistics_count_susie():
 
 def process_distribution():
 
-    all_kl_score_list: list = []
+    for _method_ in ["sciv"]:
 
-    trait_info: DataFrame = None
+        all_kl_score_list: list = []
 
-    for sample_id, label in zip(sample_info["f_sample_id"], sample_info["f_label"]):
-        print(f"Start read {sample_id} - {label}")
+        trait_info: DataFrame = None
 
-        trs_sisue_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big_susie/{label}/{label}_trs_sciv.h5ad")
+        for sample_id, label in zip(sample_info["f_sample_id"], sample_info["f_label"]):
+            print(f"Start read {sample_id} - {label} - {_method_}...")
 
-        if trait_info is None:
-            trait_info = trs_sisue_data.var
+            trs_sisue_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big_susie/{label}/{label}_trs_{_method_}.h5ad")
 
-        trs_finemap_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big/{label}/{label}_trs_sciv.h5ad")
-        trs_finemap_data = trs_finemap_data[:, trait_info.index]
+            if trait_info is None:
+                trait_info = trs_sisue_data.var
 
-        trs_finemap_matrix = sciv.ul.to_dense(trs_finemap_data.X)
-        trs_sisue_matrix = sciv.ul.to_dense(trs_sisue_data.X)
+            trs_finemap_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant_sciv/table/trs_big/{label}/{label}_trs_{_method_}.h5ad")
+            trs_finemap_data = trs_finemap_data[:, trait_info.index]
 
-        del trs_sisue_data, trs_finemap_data
+            trs_finemap_matrix = sciv.ul.to_dense(trs_finemap_data.X)
+            trs_sisue_matrix = sciv.ul.to_dense(trs_sisue_data.X)
 
-        kl_score_list = []
+            del trs_sisue_data, trs_finemap_data
 
-        for i in range(trs_sisue_matrix.shape[1]):
-            divergence = sciv.tl.kl_divergence(trs_finemap_matrix[:, i].astype(float).flatten(), trs_sisue_matrix[:, i].astype(float).flatten())
-            kl_score_list.append(divergence)
+            kl_score_list = []
 
-        all_kl_score_list.append(kl_score_list)
+            for i in range(trs_sisue_matrix.shape[1]):
+                divergence = sciv.tl.kl_divergence(trs_finemap_matrix[:, i].astype(float).flatten(), trs_sisue_matrix[:, i].astype(float).flatten())
+                kl_score_list.append(divergence)
 
-    kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
-    sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant_sciv/trs_fine_mapping_kl_score.h5ad")
+            all_kl_score_list.append(kl_score_list)
 
-    kl_data = sciv.pp.adata_map_df(kl_adata, "f_kl_score")
-    kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score"]]
-    kl_data.to_csv("./result/t_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
+        kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
+        sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant_sciv/trs_fine_mapping_kl_score_{_method_}.h5ad")
 
-    # # 0.07573787618637001
-    # print(f"The maximum KL divergence of TRS result distribution: {np.mean(kl_score_list)}.")
-    #
-    # sciv.pl.bar(
-    #     trait_list,
-    #     kl_score_list,
-    #     width=15,
-    #     height=4,
-    #     x_name="Trait",
-    #     y_name="KL Divergence",
-    #     output=f"{database_path}/sc_variant_distribution/scATAC/GSE129785_TME-All/trs_distribution_kl.pdf"
-    # )
+        kl_data = sciv.pp.adata_map_df(kl_adata, "f_kl_score")
+        kl_data["f_method"] = _method_
+        kl_data["f_trait_name"] = kl_data["f_trait"]
+        kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score", "f_method"]]
+        kl_data.to_csv(f"./result/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
 
+
+def process_distribution_service(group_count: int = 100):
+    import anndata as ad
+
+    def _safe_kl_divergence_(p, q, epsilon: float = 1e-10) -> float:
+        # Ensure p and q are probability distributions
+        p = p.flatten()
+        q = q.flatten()
+        # Smoothing: add small value to q to avoid zeros
+        p = p + epsilon
+        p = p / np.sum(p)
+        q = q + epsilon
+        q = q / np.sum(q)
+        kl = np.sum(p * np.log((p / q) + epsilon))
+        return kl
+
+    def kl_divergence(data1, data2) -> float:
+        from scipy import stats
+        data1 = np.array(data1).flatten()
+        data2 = np.array(data2).flatten()
+        entropy = stats.entropy(data1, data2)
+        if np.isnan(entropy) or np.isinf(entropy):
+            entropy = _safe_kl_divergence_(data1, data2)
+        return entropy
+
+    def adata_map_df(
+        data: AnnData,
+        column: str = "value"
+    ) -> DataFrame:
+        # get group information
+        data_obs: DataFrame = data.obs.copy()
+        data_var: DataFrame = data.var.copy()
+        # rename index
+        __on__: str = "on_5645465353221"
+        data_var.rename_axis("y_index", inplace=True)
+        data_var.reset_index(inplace=True)
+        data_var["on_"] = __on__
+        data_obs.rename_axis("x_index", inplace=True)
+        data_obs.reset_index(inplace=True)
+        data_obs["on_"] = __on__
+        # create data
+        data_df: DataFrame = data_var.merge(data_obs, on="on_", how="outer")
+        data_df.drop(["on_"], axis=1, inplace=True)
+        data_df[column] = data.X.T.flatten()
+        return data_df
+
+    kl_data_all_list = []
+
+    service_sample_info = pd.read_table("/mnt/data3/workspace/SCVdb/data/data/download/overview/sample_info_with_age_sex_drug.txt")
+
+    service_path: str = "/mnt/data3/workspace/SCVdb/data/data/download"
+
+    trs_finemap_data = sciv.fl.read_h5ad(
+        f"/mnt/data3/workspace/SCVdb/data/data/trs/GSE129785_TME-All/chunk/{label}_trs_{_method_}.h5ad")
+    for _method_ in ["gchromvar", "scavenge", "sciv"]:
+        all_kl_score_list: list = []
+        trait_info: DataFrame = None
+        for sample_id, label in zip(service_sample_info["f_sample_id"], service_sample_info["f_label"]):
+            print(f"Start read {sample_id} - {label} - {_method_}...")
+            trs_sisue_data = ad.read_h5ad(f"{service_path}/trs_big_susie/{label}/{label}_trs_{_method_}.h5ad")
+            if trait_info is None:
+                trait_info = trs_sisue_data.var
+            trs_finemap_data = ad.read_h5ad(f"{service_path}/trs_big/{label}/{label}_trs_{_method_}.h5ad")
+            trs_finemap_data = trs_finemap_data[:, trait_info.index]
+            trs_finemap_matrix = trs_finemap_data.X.todense()
+            trs_sisue_matrix = trs_sisue_data.X.todense()
+            del trs_sisue_data, trs_finemap_data
+            kl_score_list = []
+            for i in range(trs_sisue_matrix.shape[1]):
+                a_value = np.array(trs_finemap_matrix[:, i].astype(float)).flatten()
+                b_value = np.array(trs_finemap_matrix[:, i].astype(float)).flatten()
+                if _method_ == "gchromvar":
+                    if (a_value.max() - a_value.min()) != 0:
+                        a_value = (a_value - a_value.min()) / (a_value.max() - a_value.min())
+                    if (b_value.max() - b_value.min()) != 0:
+                        b_value = (b_value - b_value.min()) / (b_value.max() - b_value.min())
+                divergence = kl_divergence(a_value, b_value)
+                kl_score_list.append(divergence)
+            all_kl_score_list.append(kl_score_list)
+        kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
+        kl_adata.write_h5ad(Path(f"{service_path}/trs_fine_mapping_kl_score_{_method_}.h5ad"), compression='gzip')
+        kl_data = adata_map_df(kl_adata, "f_kl_score")
+        kl_data["f_method"] = _method_
+        if "f_trait_name" not in kl_data.columns:
+            kl_data["f_trait_name"] = kl_data["f_trait"]
+        kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score", "f_method"]]
+        kl_data_all_list.append(kl_data)
+        kl_data.to_csv(f"{service_path}/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
+
+    kl_data_all = pd.concat(kl_data_all_list, axis=0)
+    kl_data_all.to_csv(f"{service_path}/t_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
 
 if __name__ == '__main__':
     print("run...")
@@ -533,7 +619,7 @@ if __name__ == '__main__':
 
     trait_info_file: str = "../variant/result/trait_info.txt"
 
-    run_sciv_trs()
+    # run_sciv_trs()
     # process_sc_variant_data()
     # process_enriched_sample_trait()
     # form_enriched_sample_file()
@@ -550,4 +636,4 @@ if __name__ == '__main__':
     # get_statistics_count_susie()
     #
     # # distribution
-    # process_distribution()
+    process_distribution()

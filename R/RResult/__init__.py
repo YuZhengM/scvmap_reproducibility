@@ -566,53 +566,43 @@ def get_statistics_count_susie():
 
 def process_distribution():
 
-    all_kl_score_list: list = []
+    for _method_ in ["gchromvar", "scavenge"]:
 
-    trait_info: DataFrame = None
+        all_kl_score_list: list = []
 
-    for sample_id, label in zip(sample_info["f_sample_id"], sample_info["f_label"]):
-        print(f"Start read {sample_id} - {label}")
+        trait_info: DataFrame = None
 
-        trs_sisue_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant/scATAC/{label}/{label}_trs_scavenge_susie_data.h5ad")
+        for sample_id, label in zip(sample_info["f_sample_id"], sample_info["f_label"]):
+            print(f"Start read {sample_id} - {label} - {_method_}...")
 
-        if trait_info is None:
-            trait_info = trs_sisue_data.var
+            trs_sisue_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant/table/trs_big_susie/{label}/{label}_trs_{_method_}.h5ad")
 
-        trs_finemap_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant/scATAC/{label}/{label}_trs_scavenge_data.h5ad")
-        trs_finemap_data = trs_finemap_data[:, trs_finemap_data.var[trs_finemap_data.var["f_source_name"] == "BBJ"].index]
+            if trait_info is None:
+                trait_info = trs_sisue_data.var
 
-        trs_finemap_matrix = sciv.ul.to_dense(trs_finemap_data.X)
-        trs_sisue_matrix = sciv.ul.to_dense(trs_sisue_data.X)
+            trs_finemap_data = sciv.fl.read_h5ad(f"{database_path}/sc_variant/table/trs_big/{label}/{label}_trs_{_method_}.h5ad")
+            trs_finemap_data = trs_finemap_data[:, trs_finemap_data.var[trs_finemap_data.var["f_source_name"] == "BBJ"].index]
 
-        del trs_sisue_data, trs_finemap_data
+            trs_finemap_matrix = sciv.ul.to_dense(trs_finemap_data.X)
+            trs_sisue_matrix = sciv.ul.to_dense(trs_sisue_data.X)
 
-        kl_score_list = []
+            del trs_sisue_data, trs_finemap_data
 
-        for i in range(trs_sisue_matrix.shape[1]):
-            divergence = sciv.tl.kl_divergence(trs_finemap_matrix[:, i].astype(float).flatten(), trs_sisue_matrix[:, i].astype(float).flatten())
-            kl_score_list.append(divergence)
+            kl_score_list = []
 
-        all_kl_score_list.append(kl_score_list)
+            for i in range(trs_sisue_matrix.shape[1]):
+                divergence = sciv.tl.kl_divergence(trs_finemap_matrix[:, i].astype(float).flatten(), trs_sisue_matrix[:, i].astype(float).flatten())
+                kl_score_list.append(divergence)
 
-    kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
-    sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant/scATAC/trs_fine_mapping_kl_score.h5ad")
+            all_kl_score_list.append(kl_score_list)
 
-    kl_data = sciv.pp.adata_map_df(kl_adata, "f_kl_score")
-    kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score"]]
-    kl_data.to_csv("./result/t_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
+        kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
+        sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant/scATAC/trs_fine_mapping_kl_score_{_method_}.h5ad")
 
-    # # 0.07573787618637001
-    # print(f"The maximum KL divergence of TRS result distribution: {np.mean(kl_score_list)}.")
-    #
-    # sciv.pl.bar(
-    #     trait_list,
-    #     kl_score_list,
-    #     width=15,
-    #     height=4,
-    #     x_name="Trait",
-    #     y_name="KL Divergence",
-    #     output=f"{database_path}/sc_variant_distribution/scATAC/GSE129785_TME-All/trs_distribution_kl.pdf"
-    # )
+        kl_data = sciv.pp.adata_map_df(kl_adata, "f_kl_score")
+        kl_data["f_method"] = _method_
+        kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score", "f_method"]]
+        kl_data.to_csv(f"./result/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
 
 
 if __name__ == '__main__':
