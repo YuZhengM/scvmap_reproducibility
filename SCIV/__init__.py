@@ -503,7 +503,7 @@ def process_distribution():
         kl_data["f_method"] = _method_
         kl_data["f_trait_name"] = kl_data["f_trait"]
         kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score", "f_method"]]
-        kl_data.to_csv(f"./result/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
+        kl_data.to_csv(f"{database_path}/sc_variant_sciv/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
 
 
 def process_distribution_service(group_count: int = 100):
@@ -556,6 +556,7 @@ def process_distribution_service(group_count: int = 100):
     service_path: str = "/mnt/data3/workspace/SCVdb/data/data"
 
     service_sample_info = pd.read_table(f"{service_path}/download/overview/sample_info_with_age_sex_drug.txt")
+    service_sample_info.index = service_sample_info["f_sample_id"].astype(str)
 
     for _method_ in ["gchromvar", "scavenge", "sciv"]:
         all_kl_score_list: list = []
@@ -583,7 +584,7 @@ def process_distribution_service(group_count: int = 100):
                 divergence = kl_divergence(a_value, b_value)
                 kl_score_list.append(divergence)
             all_kl_score_list.append(kl_score_list)
-        kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
+        kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=service_sample_info)
         kl_adata.write_h5ad(Path(f"{service_path}/trs_fine_mapping_kl_score_{_method_}.h5ad"), compression='gzip')
         kl_data = adata_map_df(kl_adata, "f_kl_score")
         kl_data["f_method"] = _method_
