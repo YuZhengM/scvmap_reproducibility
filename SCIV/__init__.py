@@ -526,7 +526,7 @@ def process_distribution_service(group_count: int = 100):
         data1 = np.array(data1).flatten()
         data2 = np.array(data2).flatten()
         entropy = stats.entropy(data1, data2)
-        if np.isnan(entropy) or np.isinf(entropy):
+        if np.any(np.isnan(entropy)) or np.any(np.isinf(entropy)):
             entropy = _safe_kl_divergence_(data1, data2)
         return entropy
 
@@ -553,29 +553,28 @@ def process_distribution_service(group_count: int = 100):
 
     kl_data_all_list = []
 
-    service_sample_info = pd.read_table("/mnt/data3/workspace/SCVdb/data/data/download/overview/sample_info_with_age_sex_drug.txt")
+    service_path: str = "/mnt/data3/workspace/SCVdb/data/data"
 
-    service_path: str = "/mnt/data3/workspace/SCVdb/data/data/download"
+    service_sample_info = pd.read_table(f"{service_path}/download/overview/sample_info_with_age_sex_drug.txt")
 
-    trs_finemap_data = sciv.fl.read_h5ad(
-        f"/mnt/data3/workspace/SCVdb/data/data/trs/GSE129785_TME-All/chunk/{label}_trs_{_method_}.h5ad")
     for _method_ in ["gchromvar", "scavenge", "sciv"]:
         all_kl_score_list: list = []
         trait_info: DataFrame = None
         for sample_id, label in zip(service_sample_info["f_sample_id"], service_sample_info["f_label"]):
             print(f"Start read {sample_id} - {label} - {_method_}...")
-            trs_sisue_data = ad.read_h5ad(f"{service_path}/trs_big_susie/{label}/{label}_trs_{_method_}.h5ad")
+            trs_sisue_data = ad.read_h5ad(f"{service_path}/download/trs_big_susie/{label}/{label}_trs_{_method_}.h5ad")
             if trait_info is None:
                 trait_info = trs_sisue_data.var
-            trs_finemap_data = ad.read_h5ad(f"{service_path}/trs_big/{label}/{label}_trs_{_method_}.h5ad")
-            trs_finemap_data = trs_finemap_data[:, trait_info.index]
-            trs_finemap_matrix = trs_finemap_data.X.todense()
             trs_sisue_matrix = trs_sisue_data.X.todense()
-            del trs_sisue_data, trs_finemap_data
+            del trs_sisue_data
             kl_score_list = []
             for i in range(trs_sisue_matrix.shape[1]):
-                a_value = np.array(trs_finemap_matrix[:, i].astype(float)).flatten()
-                b_value = np.array(trs_finemap_matrix[:, i].astype(float)).flatten()
+                group_index = int(trait_info.iloc[i]["f_trait_id"].split("_")[2]) % group_count
+                trs_finemap_data = ad.read_h5ad(f"{service_path}/trs/{label}/chunk/{label}_{group_index}_trs_{_method_}.h5ad")
+                trs_finemap_matrix = trs_finemap_data[:, trait_info.iloc[i]["f_trait_id"]].X.todense()
+                del trs_finemap_data
+                a_value = np.array(trs_finemap_matrix.astype(float)).flatten()
+                b_value = np.array(trs_sisue_matrix[:, i].astype(float)).flatten()
                 if _method_ == "gchromvar":
                     if (a_value.max() - a_value.min()) != 0:
                         a_value = (a_value - a_value.min()) / (a_value.max() - a_value.min())
