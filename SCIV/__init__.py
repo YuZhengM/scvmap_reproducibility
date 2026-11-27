@@ -497,13 +497,14 @@ def process_distribution():
             all_kl_score_list.append(kl_score_list)
 
         kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=sample_info)
-        sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant_sciv/trs_fine_mapping_kl_score_{_method_}.h5ad")
+        util.makedirs(f"{database_path}/sc_variant_sciv/kl_data")
+        sciv.fl.save_h5ad(kl_adata, f"{database_path}/sc_variant_sciv/kl_data/trs_fine_mapping_kl_score_{_method_}.h5ad")
 
         kl_data = sciv.pp.adata_map_df(kl_adata, "f_kl_score")
         kl_data["f_method"] = _method_
         kl_data["f_trait_name"] = kl_data["f_trait"]
         kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score", "f_method"]]
-        kl_data.to_csv(f"{database_path}/sc_variant_sciv/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
+        kl_data.to_csv(f"{database_path}/sc_variant_sciv/kl_data/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
 
 
 def process_distribution_service(group_count: int = 100):
@@ -553,7 +554,7 @@ def process_distribution_service(group_count: int = 100):
 
     kl_data_all_list = []
 
-    service_path: str = "/mnt/data3/workspace/SCVdb/data/data"
+    service_path: str = "<$path>"
 
     service_sample_info = pd.read_table(f"{service_path}/download/overview/sample_info_with_age_sex_drug.txt")
     service_sample_info.index = service_sample_info["f_sample_id"].astype(str)
@@ -585,17 +586,18 @@ def process_distribution_service(group_count: int = 100):
                 kl_score_list.append(divergence)
             all_kl_score_list.append(kl_score_list)
         kl_adata = AnnData(np.array(all_kl_score_list), var=trait_info, obs=service_sample_info)
-        kl_adata.write_h5ad(Path(f"{service_path}/trs_fine_mapping_kl_score_{_method_}.h5ad"), compression='gzip')
+        util.makedirs(f"{service_path}/kl_data")
+        kl_adata.write_h5ad(Path(f"{service_path}/kl_data/trs_fine_mapping_kl_score_{_method_}.h5ad"), compression='gzip')
         kl_data = adata_map_df(kl_adata, "f_kl_score")
         kl_data["f_method"] = _method_
         if "f_trait_name" not in kl_data.columns:
             kl_data["f_trait_name"] = kl_data["f_trait"]
         kl_data = kl_data[["f_trait_id", "f_trait_code", "f_trait_name", "f_sample_id", "f_label", "f_sample_name", "f_kl_score", "f_method"]]
         kl_data_all_list.append(kl_data)
-        kl_data.to_csv(f"{service_path}/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
+        kl_data.to_csv(f"{service_path}/kl_data/t_{_method_}_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
 
     kl_data_all = pd.concat(kl_data_all_list, axis=0)
-    kl_data_all.to_csv(f"{service_path}/t_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
+    kl_data_all.to_csv(f"{service_path}/kl_data/t_trs_kl_data.txt", sep="\t", header=True, index=False, encoding="utf-8")
 
 if __name__ == '__main__':
     print("run...")
@@ -620,20 +622,21 @@ if __name__ == '__main__':
     trait_info_file: str = "../variant/result/trait_info.txt"
 
     # run_sciv_trs()
-    # process_sc_variant_data()
-    # process_enriched_sample_trait()
-    # form_enriched_sample_file()
-    # get_statistics_count()
-    # enriched_data_chunk()
-    # create_enrich_sql()
+    process_sc_variant_data()
+    process_enriched_sample_trait()
+    form_enriched_sample_file()
+    get_statistics_count()
+    enriched_data_chunk()
+    create_enrich_sql()
 
     trait_info_file_susie: str = "../variant/result/trait_info_susie.xlsx"
 
-    # # SuSiE
-    # process_sc_variant_data_susie()
-    # process_enriched_sample_trait_susie()
-    # form_enriched_sample_file_susie()
-    # get_statistics_count_susie()
-    #
-    # # distribution
+    # SuSiE
+    process_sc_variant_data_susie()
+    process_enriched_sample_trait_susie()
+    form_enriched_sample_file_susie()
+    get_statistics_count_susie()
+
+    # distribution
     process_distribution()
+    # process_distribution_service() # web service run
