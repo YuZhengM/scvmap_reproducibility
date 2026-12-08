@@ -12,8 +12,8 @@
 > [CAUSALdb](data/CAUSALdb):
 
 - http://www.mulinlab.org/causaldb/index.html
-- https://connecthkuhk-my.sharepoint.com/:f:/g/personal/mulinli_connect_hku_hk/EhIzjbe6LIdGrxXGzVMDkTgBkn13ZayTuW0rCWCU8IR-Bw?e=PUhjDZ
-- https://connecthkuhk-my.sharepoint.com/personal/mulinli_connect_hku_hk/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmulinli%5Fconnect%5Fhku%5Fhk%2FDocuments%2Fmulinlab%2FCAUSALdb&ga=1
+- https://1drv.ms/f/s!Aurnn0fjCLv3gksJIwUBp7CquQRV?e=PaGHKZ
+- https://onedrive.live.com/?id=%2Fpersonal%2Ff7bb08e3479fe7ea%2FDocuments%2FCASUALdb&listurl=%2Fpersonal%2Ff7bb08e3479fe7ea%2FDocuments&ithint=folder&e=PaGHKZ&migratedtospo=true&redeem=aHR0cHM6Ly8xZHJ2Lm1zL2YvcyFBdXJubjBmakNMdjNna3NKSXdVQnA3Q3F1UVJWP2U9UGFHSEta&ga=1
 
 > [FinnGen](data/FinnGen):
 
