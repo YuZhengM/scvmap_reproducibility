@@ -82,9 +82,10 @@ def process_distribution_service(group_count: int = 100):
             ]]
             trait_code_list = trs_finemap_df["f_trait_code"].unique().tolist()
             file_exist_list = []
-            for _trait_code_ in tqdm(trait_code_list):
+            for _trait_code_ in trait_code_list:
                 file_exist_list.append(os.path.exists(f"{service_path}/download/trs/{label}/{label}__{genome}__{_trait_code_}_trs_data.txt.gz"))
             if np.all(file_exist_list):
+                del trs_finemap_data, trs_finemap_df, trait_code_list, file_exist_list
                 continue
             del trs_finemap_data
             trs_finemap_df.index = trs_finemap_df["f_trait_id"].astype(str) + "__" + trs_finemap_df["f_barcodes"].astype(str)
